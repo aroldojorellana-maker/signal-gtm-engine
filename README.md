@@ -11,40 +11,50 @@ Signal-Driven AI GTM Engine for a hypothetical HCM software company. It combines
 
 ## Target HCM ICP
 
-### Primary ICP (initial 20-company build)
-
-**Multi-location healthcare**
+### Primary ICP: Multi-location Healthcare (initial 20-company build)
 
 - **Size:** 500–3,000 employees
-- **Types:** Clinics, senior living, or home health
-- **Buyers:** CHRO, VP HR, Director of Payroll
+- **Types:** Clinics, senior living, home health
 - **Core pain:** Shift scheduling, credential tracking, overtime costs, high turnover
+- **Personas:** See [Decision Makers](#decision-makers)
 
-### Secondary expansion segments
+### Disqualification Rules
 
-1. **Mid-market manufacturer**
-   - **Profile:** 250–1,500 employees, hourly workforce, multiple plants
-   - **Buyers:** HR Director, CFO
-   - **Pain:** Time and attendance errors, labor compliance, paper processes
-2. **Fast-growing tech company**
-   - **Profile:** 100–500 employees, Series B–C, US
-   - **Buyers:** VP People / Head of HR
-   - **Pain:** Outgrowing spreadsheets and starter HR tools
-3. **Retail or restaurant group**
-   - **Profile:** 1,000–10,000 employees, multi-location, seasonal hiring
-   - **Buyers:** VP HR, VP Ops
-   - **Pain:** High-volume hiring, turnover, scheduling
-4. **Company outgrowing its PEO**
-   - **Profile:** 50–250 employees on Justworks/TriNet
-   - **Buyers:** Founder/COO, first HR hire
-   - **Pain:** Rising PEO costs, wants control of benefits and data
+Exclude any account that matches one or more of the following:
+
+- Fewer than 500 or more than 3,000 employees
+- Government or VA hospitals
+- Single-location practices
+
+### Secondary Segments: Hourly / Deskless Verticals
+
+| Vertical | Strongest Signals | Added Personas | Angle |
+|----------|-------------------|----------------|-------|
+| Manufacturing | New plant or acquisition; frontline hiring surge; strike or wage-and-hour suit | Plant Manager, VP Manufacturing, EHS Director | Accurate time and attendance, shift coverage, and labor compliance across plants |
+| Logistics & Distribution | New distribution center or state; peak-season hiring surge; public understaffing | VP Distribution, DC/Warehouse General Manager, Director of Fleet/Transportation | Faster onboarding and overtime control across sites and shifts |
+| Retail | New store openings; seasonal hiring surge; wage-and-hour or scheduling suit | VP Store Operations, Regional/District Manager | Consistent scheduling, pay rules, and onboarding across stores |
+| Hospitality & Food Service | New locations or PE owner; continuous frontline hiring; tip or overtime claims | VP Restaurant/Hotel Operations, Franchise Owner/Operator, General Manager | High-volume hiring, tip and overtime accuracy, and shift coverage under high turnover |
+
+## Decision Makers
+
+| Persona | Role in Deal | Lead With |
+|---------|--------------|-----------|
+| CHRO / CPO | Executive sponsor; owns HR strategy and vendor direction | Retention, workforce visibility, one HR system across locations |
+| VP HR / HR Director | Day-to-day champion; owns requirements and adoption | Less manual work, faster onboarding, consistent policies |
+| CFO / VP Finance | Economic buyer; approves budget and business case | Labor cost control, overtime reduction, vendor consolidation |
+| COO / VP Ops | Operational sponsor; owns staffing outcomes | Shift coverage, scheduling, manager time saved |
+| VP / Director Payroll | Technical evaluator and process owner; can block the deal | Payroll accuracy, multi-state tax and pay rules, fewer off-cycle corrections |
+| CIO / VP IT (prioritize CIO over CTO) | Technical approver; owns security and integration review | Integrations, data security, fewer systems to maintain |
+| HRIS Director / Digital Transformation Officer (DTO) | System owner; leads evaluation and implementation | Data model, migration path, integrations, reporting |
+| VP / Director TA | Functional influencer; owns hiring volume and speed | Time-to-fill, applicant drop-off, hire-to-onboard handoff |
+| CNO (Healthcare only) | Clinical sponsor; owns nurse staffing | Nurse scheduling, credential tracking, overtime and agency reliance |
 
 ## 5 Buying Signals
 
-| # | Signal | Why | Source |
-|---|--------|-----|--------|
-| 1 | New HR leader hired (CHRO, VP People) | New leaders review the tech stack in their first 90–180 days | LinkedIn job changes, press releases |
-| 2 | Hiring an HRIS, payroll, or People Ops role | Building or fixing HR systems, or drowning in manual work | Careers page, job boards |
-| 3 | Big headcount growth (20%+ in 12 months) | Current tools are breaking under volume | LinkedIn employee counts, Clay enrichment |
-| 4 | New funding round or acquisition | Fresh budget plus pressure to scale or merge HR systems | Crunchbase, news, press releases |
-| 5 | Expansion into new states or countries | New payroll tax, labor law, and compliance complexity | Press releases, job posts in new locations |
+| # | Signal | Why It Opens a Door | Call First / Then Bring In | Detection Source |
+|---|--------|---------------------|----------------------------|------------------|
+| 1 | New HR, IT, finance, or ops leader (first ~90 days) | Reviewing inherited systems. Open with discovery questions, not a rip-and-replace pitch. | **First:** New leader<br>**Then:** Peers, HRIS/Payroll Director | LinkedIn job changes, press releases |
+| 2 | Merger, acquisition, or new PE owner | Multiple payrolls, HR systems, and policies to combine | **First:** CHRO, CFO<br>**Then:** CIO, VP Payroll, Digital Transformation | M&A/PE news, press releases, Crunchbase |
+| 3 | New locations or states | More pay rules, schedules, and managers to keep consistent | **First:** COO/VP Ops, VP HR<br>**Then:** Payroll Director, CFO | Press releases, job posts in new states |
+| 4 | Frontline hiring surge | Strains hiring, onboarding, scheduling, and retention | **First:** VP HR, VP/Director TA<br>**Then:** COO/VP Ops, CHRO | Careers page, job board velocity, LinkedIn headcount |
+| 5 | Public operational pain (wage-and-hour suits, payroll errors, strikes, understaffing) | Problem is visible and costly | **First:** COO (staffing) or VP Payroll (pay issues)<br>**Then:** CHRO, CFO | Google News alerts, DOL/legal news |
