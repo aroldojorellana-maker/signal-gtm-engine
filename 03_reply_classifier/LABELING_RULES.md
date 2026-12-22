@@ -22,6 +22,14 @@ Keep `invalid_contact` when:
 - the person who left says so themselves
 - the writer only says the person has left and asks for nothing
 
+## Confidence
+
+The model gives a `confidence` from 0 to 1. Below 0.7, code sets `needs_review: true` and `next_action: human_review`, and a person decides. The category is then only a best guess.
+
+- Suppression still follows the category, so a likely opt-out is blocked while it waits for review.
+- Anything else code cannot settle, such as a fiscal quarter or an unclear bounce, goes to review the same way.
+- In `test_replies.json`, `expected_category: null` means the reply is too ambiguous to have one right label.
+
 ## Suppress
 
 `suppress` means "never email this address again". It applies to the address, not the account. Set it in code, not in the model:

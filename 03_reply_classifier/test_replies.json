@@ -13,6 +13,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "book_meeting",
+    "expected_needs_review": false,
     "why": "Names a pain, offers a time and asks for an invite."
   },
   {
@@ -29,6 +30,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "send_info",
+    "expected_needs_review": false,
     "why": "Hostile tone, but he describes his pain and asks a qualifying question. 'Don't bother' is conditional, not an opt-out."
   },
   {
@@ -45,6 +47,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "nurture",
+    "expected_needs_review": false,
     "why": "Clear no with a reason, but no request to stop contact."
   },
   {
@@ -61,6 +64,7 @@
     "expected_follow_up_date": "2027-07-01",
     "expected_referral_contact": null,
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "No meeting to book today, so it must not route to an AE. Q3 follows the calendar-quarter rule: July 1, 2027."
   },
   {
@@ -81,6 +85,7 @@
       "email": "alicia.grant@example.com"
     },
     "expected_next_action": "contact_referral",
+    "expected_needs_review": false,
     "why": "A person deliberately redirects the sender to a named owner."
   },
   {
@@ -101,6 +106,7 @@
       "email": "lucia.ferrer@example.com"
     },
     "expected_next_action": "contact_referral",
+    "expected_needs_review": false,
     "why": "Spanish. 'A lo mejor le interesa' (she might be interested) is about Lucía, not the writer, so it is not 'interested'."
   },
   {
@@ -117,6 +123,7 @@
     "expected_follow_up_date": "2027-01-05",
     "expected_referral_contact": null,
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "Standard autoresponder. Out through January 4, so follow up on the 5th."
   },
   {
@@ -137,6 +144,7 @@
       "email": "priya.nair@example.com"
     },
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "An autoresponder, not a decision about this email. Keep the label and save Priya as a contact."
   },
   {
@@ -153,6 +161,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "suppress",
+    "expected_needs_review": false,
     "why": "Explicit opt-out."
   },
   {
@@ -169,6 +178,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "suppress",
+    "expected_needs_review": false,
     "why": "Reads like a warm 'not interested', but 'please stop emailing me' is an opt-out. Opt-out beats every other label."
   },
   {
@@ -185,6 +195,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "send_info",
+    "expected_needs_review": false,
     "why": "Asks for something specific, but has not agreed to a meeting. Send it before involving an AE."
   },
   {
@@ -201,6 +212,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "send_info",
+    "expected_needs_review": false,
     "why": "Short and possibly a brush-off, but it is still a request for more. No refusal in the text."
   },
   {
@@ -217,6 +229,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "nurture",
+    "expected_needs_review": false,
     "why": "A no with no date given, so follow_up_date stays null. The model must not invent one."
   },
   {
@@ -233,6 +246,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "replace_contact",
+    "expected_needs_review": false,
     "why": "Not a no from the account and not an opt-out. Nobody is named, so it is not a referral."
   },
   {
@@ -249,6 +263,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "route_to_ae",
+    "expected_needs_review": false,
     "why": "Active buying process with a deadline. January 29 is a due date, not a follow-up date."
   },
   {
@@ -265,6 +280,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "replace_contact",
+    "expected_needs_review": false,
     "why": "Machine-generated hard bounce. Catch it with a rule before calling the model."
   },
   {
@@ -281,6 +297,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "book_meeting",
+    "expected_needs_review": false,
     "why": "Direct request to schedule."
   },
   {
@@ -297,6 +314,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "suppress",
+    "expected_needs_review": false,
     "why": "One-word opt-out."
   },
   {
@@ -313,6 +331,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "book_meeting",
+    "expected_needs_review": false,
     "why": "Names a need and proposes a time. The meeting date is not a follow-up date."
   },
   {
@@ -329,6 +348,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "send_info",
+    "expected_needs_review": false,
     "why": "Spanish. Describes a pain and asks for information and pricing."
   },
   {
@@ -345,6 +365,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "nurture",
+    "expected_needs_review": false,
     "why": "A no with a price objection. No date and no opt-out."
   },
   {
@@ -361,6 +382,7 @@
     "expected_follow_up_date": "2027-04-01",
     "expected_referral_contact": null,
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "Spanish version of 'not now'. 'Lo platicamos' (we'll talk) sounds warm, but there is no meeting to book today."
   },
   {
@@ -381,6 +403,7 @@
       "email": null
     },
     "expected_next_action": "contact_referral",
+    "expected_needs_review": false,
     "why": "Referral with no email. The model must return null, not guess an address."
   },
   {
@@ -401,6 +424,7 @@
       "email": "dana.ruiz@example.com"
     },
     "expected_next_action": "contact_referral",
+    "expected_needs_review": false,
     "why": "A person redirects the sender to a named owner."
   },
   {
@@ -417,6 +441,7 @@
     "expected_follow_up_date": "2027-01-07",
     "expected_referral_contact": null,
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "Spanish autoresponder. Out through January 6 inclusive, so follow up on the 7th."
   },
   {
@@ -433,6 +458,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "follow_up_later",
+    "expected_needs_review": false,
     "why": "No return date, so follow_up_date stays null and code applies the default."
   },
   {
@@ -449,6 +475,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "suppress",
+    "expected_needs_review": false,
     "why": "Spanish opt-out ('please take me off your list')."
   },
   {
@@ -469,6 +496,7 @@
       "email": null
     },
     "expected_next_action": "suppress",
+    "expected_needs_review": false,
     "why": "Opt-out plus a referral. Opt-out wins the label. Karen is saved as a contact."
   },
   {
@@ -489,6 +517,7 @@
       "email": "elena.soto@example.com"
     },
     "expected_next_action": "replace_contact",
+    "expected_needs_review": false,
     "why": "Looks like an out-of-office, but he is not coming back. Elena is saved as the replacement."
   },
   {
@@ -505,6 +534,7 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "replace_contact",
+    "expected_needs_review": false,
     "why": "Hard bounce. Catch it with a rule before calling the model."
   },
   {
@@ -521,6 +551,41 @@
     "expected_follow_up_date": null,
     "expected_referral_contact": null,
     "expected_next_action": "book_meeting",
+    "expected_needs_review": false,
     "why": "The contact has left, but someone else is reading the inbox and offers to meet. Label by what the writer wants and keep the address active."
+  },
+  {
+    "id": "r32",
+    "persona": "HR Director",
+    "industry": "healthcare",
+    "language": "en",
+    "tricky": true,
+    "reply": "Ok, thanks.",
+    "received_at": "2026-12-22",
+    "expected_category": null,
+    "expected_suppress": false,
+    "expected_suppress_reason": null,
+    "expected_follow_up_date": null,
+    "expected_referral_contact": null,
+    "expected_next_action": "human_review",
+    "expected_needs_review": true,
+    "why": "Could be polite interest, an acknowledgment or a brush-off. Nothing in the text settles it."
+  },
+  {
+    "id": "r33",
+    "persona": "VP Operations",
+    "industry": "retail",
+    "language": "en",
+    "tricky": true,
+    "reply": "Sure, get in line behind the other forty of these.",
+    "received_at": "2026-12-22",
+    "expected_category": null,
+    "expected_suppress": false,
+    "expected_suppress_reason": null,
+    "expected_follow_up_date": null,
+    "expected_referral_contact": null,
+    "expected_next_action": "human_review",
+    "expected_needs_review": true,
+    "why": "Sarcastic. Could be a no or a grudging 'try me later', and it asks for nothing."
   }
 ]

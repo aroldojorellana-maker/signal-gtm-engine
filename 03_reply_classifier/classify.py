@@ -1,6 +1,6 @@
 """Classify one email reply. Rules: LABELING_RULES.md.
 
-Claude reads the text: category, who to contact, and the time phrase used.
+Claude reads the text: category, who to contact, the time phrase used, and its confidence.
 Code decides everything that must be exact: bounces, suppression, dates, next action.
 
 Usage: python classify.py "Circle back in Q3." [received_at as YYYY-MM-DD]
@@ -19,6 +19,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 MODEL = "claude-opus-5-6"
 EFFORT = "low"
+MIN_CONFIDENCE = 0.7  # below this, a person decides
 
 SUPPRESS_REASONS = {"unsubscribe": "opt_out", "invalid_contact": "invalid_address"}
 NEXT_ACTIONS = {
@@ -58,7 +59,12 @@ return_time: the time the writer gives for coming back to them, or the return da
 - relative: an exact interval such as "in six weeks"; set amount and unit
 Set year only if it is written. Set every field that does not apply to null.
 
-referral_contact: any person named as the one to contact, whatever the category; otherwise null. Copy the name, title and email as written, without a leading article. If only a department is given, use it as the title. Use null for a missing title or email. Never guess an email address."""
+referral_contact: any person named as the one to contact, whatever the category; otherwise null. Copy the name, title and email as written, without a leading article. If only a department is given, use it as the title. Use null for a missing title or email. Never guess an email address.
+
+confidence: from 0 to 1, how likely it is that a careful person applying these rules would choose the same category and interest_type.
+- 0.9 or higher: the reply says clearly what the writer wants, whatever the tone or language
+- 0.7 to 0.9: one reading is clearly the best, but another is possible
+- below 0.7: two or more categories are about equally plausible, or the reply is too short, vague or sarcastic to tell what the writer wants"""
 
 
 def _nullable(kind):
@@ -98,6 +104,7 @@ SCHEMA = _object({
         }),
         {"type": "null"},
     ]},
+    "confidence": {"type": "number"},
 })
 
 
@@ -166,22 +173,24 @@ def _add(start, amount, unit):
 
 # --- Classification ----------------------------------------------------------
 
-def _result(category, next_action, source, follow_up=None, contact=None, review=None):
+def _result(category, next_action, source, confidence=None, follow_up=None, contact=None, review=None):
     reason = SUPPRESS_REASONS.get(category)
     return {
         "category": category,
+        "confidence": confidence,
         "suppress": reason is not None,
         "suppress_reason": reason,
         "follow_up_date": follow_up.isoformat() if follow_up else None,
         "referral_contact": contact,
-        "next_action": next_action,
+        "next_action": "human_review" if review else next_action,
+        "needs_review": review is not None,
         "source": source,
         "review_reason": review,
     }
 
 
-def needs_review(why, source="model"):
-    return _result(None, "manual_review", source, review=why)
+def send_to_review(why, source="model"):
+    return _result(None, None, source, review=why)
 
 
 def build_result(answer, reply, received):
@@ -196,17 +205,23 @@ def build_result(answer, reply, received):
     if contact and contact["email"] and contact["email"].lower() not in reply.lower():
         contact = {**contact, "email": None}  # not in the reply, so it was guessed
 
+    review = None
     if category == "interested":
-        action = INTERESTED_ACTIONS.get(answer["interest_type"], "manual_review")
+        action = INTERESTED_ACTIONS.get(answer["interest_type"])
+        if action is None:
+            review = "Interested, but unclear in what"
     elif category == "not_interested":
         action = "follow_up_later" if follow_up else "nurture"
     else:
         action = NEXT_ACTIONS[category]
 
-    review = None
     if dated and when["kind"] == "fiscal_quarter":
         review = "Fiscal quarter: start date unknown"
-    return _result(category, action, "model", follow_up, contact, review)
+
+    confidence = min(max(answer["confidence"], 0), 1)
+    if confidence < MIN_CONFIDENCE:
+        review = "Low confidence"
+    return _result(category, action, "model", confidence, follow_up, contact, review)
 
 
 def classify(reply, received_at, client, usage=None):
@@ -214,11 +229,11 @@ def classify(reply, received_at, client, usage=None):
 
     bounce = check_bounce(reply)
     if bounce == "hard":
-        return _result("invalid_contact", "replace_contact", "rule")
+        return _result("invalid_contact", "replace_contact", "rule", confidence=1.0)
     if bounce == "soft":
-        return _result(None, "retry_later", "rule")
+        return _result(None, "retry_later", "rule", confidence=1.0)
     if bounce == "unclear":
-        return needs_review("Bounce without a clear bad-address code", "rule")
+        return send_to_review("Bounce without a clear bad-address code", "rule")
 
     response = client.messages.create(
         model=MODEL,
@@ -236,12 +251,12 @@ def classify(reply, received_at, client, usage=None):
     if usage is not None:
         usage.append((response.usage.input_tokens, response.usage.output_tokens))
     if response.stop_reason != "end_turn":
-        return needs_review(f"Model stopped early: {response.stop_reason}")
+        return send_to_review(f"Model stopped early: {response.stop_reason}")
     text = "".join(b.text for b in response.content if b.type == "text")
     try:
         answer = json.loads(text)
     except json.JSONDecodeError:
-        return needs_review("Model returned invalid JSON")
+        return send_to_review("Model returned invalid JSON")
     return build_result(answer, reply, received)
 
 

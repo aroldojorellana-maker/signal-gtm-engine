@@ -13,7 +13,7 @@ import anthropic
 from classify import EFFORT, MODEL, classify
 
 FIELDS = ["category", "suppress", "suppress_reason", "follow_up_date",
-          "referral_contact", "next_action"]
+          "referral_contact", "next_action", "needs_review"]
 PRICE_IN, PRICE_OUT = 4.00, 20.00  # USD per million tokens for MODEL
 
 
@@ -22,6 +22,13 @@ def normal(value):
     if isinstance(value, dict):
         return {k: v.lower() if v else v for k, v in value.items()}
     return value
+
+
+def is_match(field, case, result):
+    expected = case[f"expected_{field}"]
+    if field == "category" and expected is None:
+        return True  # too ambiguous to have one right label; a person decides
+    return normal(result[field]) == normal(expected)
 
 
 def main():
@@ -46,7 +53,7 @@ def main():
     all_right = 0
     for case, result in zip(cases, results):
         misses = [f for f in FIELDS
-                  if "error" in result or normal(result[f]) != normal(case[f"expected_{f}"])]
+                  if "error" in result or not is_match(f, case, result)]
         for field in FIELDS:
             correct[field] += field not in misses
         all_right += not misses
@@ -55,6 +62,11 @@ def main():
                 print(f"{case['id']} {field}: expected {case[f'expected_{field}']!r}, got {result[field]!r}")
 
     total = len(cases)
+    print("\nLowest confidence:")
+    scored = [(r["confidence"], c) for c, r in zip(cases, results) if r.get("confidence") is not None]
+    for confidence, case in sorted(scored, key=lambda pair: pair[0])[:6]:
+        print(f"  {confidence:.2f} {case['id']} {case['reply'][:60]!r}")
+
     print(f"\n{MODEL}, effort {EFFORT}")
     for field in FIELDS:
         print(f"  {field:<17} {correct[field]}/{total}")

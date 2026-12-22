@@ -15,9 +15,10 @@ def when(kind, **values):
     return {**BLANK, "kind": kind, **values}
 
 
-def answer(category, return_time=None, contact=None, interest="none"):
+def answer(category, return_time=None, contact=None, interest="none", confidence=0.95):
     return {"category": category, "interest_type": interest,
-            "return_time": return_time or when("none"), "referral_contact": contact}
+            "return_time": return_time or when("none"), "referral_contact": contact,
+            "confidence": confidence}
 
 
 class Dates(unittest.TestCase):
@@ -81,6 +82,22 @@ class Results(unittest.TestCase):
                               "text", self.received)
         self.assertIsNone(result["follow_up_date"])
         self.assertEqual(result["next_action"], "book_meeting")
+
+    def test_low_confidence_goes_to_a_person(self):
+        for confidence, review in [(0.69, True), (0.7, False), (0.95, False)]:
+            result = build_result(answer("not_interested", confidence=confidence), "text", self.received)
+            self.assertEqual(result["needs_review"], review)
+            self.assertEqual(result["next_action"], "human_review" if review else "nurture")
+
+    def test_unsure_opt_out_stays_suppressed(self):
+        result = build_result(answer("unsubscribe", confidence=0.5), "text", self.received)
+        self.assertTrue(result["suppress"])
+        self.assertEqual(result["next_action"], "human_review")
+
+    def test_fiscal_quarter_goes_to_a_person(self):
+        result = build_result(answer("not_interested", when("fiscal_quarter", quarter=3)), "text", self.received)
+        self.assertTrue(result["needs_review"])
+        self.assertIsNone(result["follow_up_date"])
 
 
 if __name__ == "__main__":
