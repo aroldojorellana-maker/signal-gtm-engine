@@ -58,3 +58,42 @@ Exclude any account that matches one or more of the following:
 | 3 | New locations or states | More pay rules, schedules, and managers to keep consistent | **First:** COO/VP Ops, VP HR<br>**Then:** Payroll Director, CFO | Press releases, job posts in new states |
 | 4 | Frontline hiring surge | Strains hiring, onboarding, scheduling, and retention | **First:** VP HR, VP/Director TA<br>**Then:** COO/VP Ops, CHRO | Careers page, job board velocity, LinkedIn headcount |
 | 5 | Public operational pain (wage-and-hour suits, payroll errors, strikes, understaffing) | Problem is visible and costly | **First:** COO (staffing) or VP Payroll (pay issues)<br>**Then:** CHRO, CFO | Google News alerts, DOL/legal news |
+
+## Reply Classifier
+
+`03_reply_classifier/classify.py` labels one email reply, in any language, and returns JSON:
+
+- **Category:** `interested`, `referral`, `not_interested`, `out_of_office`, `invalid_contact`, or `unsubscribe`
+- **Routing:** next action, follow-up date, referral contact, and whether to suppress the address
+- **Confidence:** 0 to 1. Below 0.7, the reply goes to `human_review`
+
+Claude reads the text. Code handles bounces, suppression, dates, and next actions. Rules: [LABELING_RULES.md](03_reply_classifier/LABELING_RULES.md).
+
+### Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Add `ANTHROPIC_API_KEY=...` to a `.env` file in the repo root.
+
+### Run
+
+```bash
+# Classify one reply (1 API call)
+python 03_reply_classifier/classify.py "Circle back in Q3."
+
+# Offline tests for dates, bounces, suppression, and review rules (free, no API key)
+python 03_reply_classifier/test_rules.py
+
+# Score against the labeled test set (31 API calls, about $0.31)
+python 03_reply_classifier/evaluate.py
+```
+
+### Latest scores
+
+2026-12-22, `claude-opus-5-6`, low effort: **33/33 replies correct on every field**. Full output: [eval_results.txt](03_reply_classifier/eval_results.txt).
+
+The test set is small and made up, and the prompt was written with most of it in view. The score shows that the classifier follows the labeling rules, not how accurate it is on real replies. Two of the 33 replies are deliberately ambiguous: they are scored on reaching `human_review`, not on category.

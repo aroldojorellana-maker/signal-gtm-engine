@@ -1,0 +1,22 @@
+Output of: python 03_reply_classifier/evaluate.py
+Run on 2026-12-22 with the code in commit 4d4c89e.
+Test set: 33 made-up replies in test_replies.json.
+
+Lowest confidence:
+  0.45 r32 'Ok, thanks.'
+  0.62 r33 'Sure, get in line behind the other forty of these.'
+  0.92 r11 'Send me an email showing me how this would apply to my role '
+  0.92 r21 "We looked at you guys last year and the price didn't work. N"
+  0.92 r28 "Wrong person, and I've said so before. Take me off this. If "
+  0.93 r02 "I get about ten of these a week and most of you can't answer"
+
+claude-opus-5-6, effort low
+  category          33/33
+  suppress          33/33
+  suppress_reason   33/33
+  follow_up_date    33/33
+  referral_contact  33/33
+  next_action       33/33
+  needs_review      33/33
+  all fields        33/33
+  31 API calls, 61851 in / 2876 out tokens, about $0.305
