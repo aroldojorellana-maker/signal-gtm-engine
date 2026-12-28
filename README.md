@@ -97,3 +97,13 @@ python 03_reply_classifier/evaluate.py
 2026-12-28, `claude-opus-5-6`, low effort: **31/31 labeled replies correct on category, and 2/2 ambiguous replies sent to human review**. Full output: [eval_results.txt](03_reply_classifier/eval_results.txt).
 
 The test set is small and made up, and the prompt was written with most of it in view. The score shows that the classifier follows the labeling rules, not how accurate it is on real replies. Two of the 33 replies are deliberately ambiguous: they are scored on reaching `human_review`, not on category.
+
+### Design decisions
+
+**Why is `invalid_contact` suppressed?**
+
+If someone left the company, emailing that address either bounces, which hurts our domain's sender reputation, or reaches someone who isn't the buyer. So the code suppresses the address, not the account, and returns `replace_contact`, the cue to find who took over the role and add them as a new contact. A new leader is often the strongest buying signal in the account. If someone else replies from that inbox and says what they want, the reply is labeled by their request and the address stays active.
+
+**Why does the code set `suppress` instead of the model?**
+
+Suppression is a compliance rule that has to hold every time. Ignoring an opt-out violates CAN-SPAM, and repeated bounces hurt deliverability for the whole team. Models are probabilistic and can occasionally get a field wrong; code is deterministic. So the model does the judgment (what did this person mean?) and the code enforces the rule (if the category is `unsubscribe` or `invalid_contact`, always suppress). `test_rules.py` proves that rule holds in seconds, with no API cost, every time I change the code. The remaining risk is a mislabeled opt-out, which the labeled test set and human review below 0.7 confidence are there to catch.
