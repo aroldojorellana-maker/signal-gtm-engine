@@ -38,6 +38,8 @@ The model gives a `confidence` from 0 to 1. Below 0.7, code sets `needs_review: 
 - `invalid_contact`: `true`, reason `invalid_address`
 - everything else: `false`, reason `null`
 
+Safety net: code also checks the writer's own words for clear opt-out phrases in English and Spanish. If it finds one, `suppress` is `true` with reason `opt_out`, whatever category the model chose. If the model chose anything but `unsubscribe`, the reply also goes to `human_review`.
+
 Keep the reasons separate. An opt-out is the person's choice and follows them to any other address you hold for them. An invalid address only blocks that address. Soft bounces (4.x.x codes, such as a full mailbox) are temporary. Retry them and do not label them `invalid_contact`.
 
 ## Follow-up date

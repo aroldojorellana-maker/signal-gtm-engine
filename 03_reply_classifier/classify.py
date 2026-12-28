@@ -9,6 +9,7 @@ Usage: python classify.py "Circle back in Q3." [received_at as YYYY-MM-DD]
 import json
 import re
 import sys
+import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -131,6 +132,55 @@ def check_bounce(reply):
     return "hard"
 
 
+# --- Opt-out safety net ------------------------------------------------------
+# Catches clear opt-outs even when the model labels the reply as something else.
+# Patterns run on lowercase text with accents removed.
+
+OPT_OUT = re.compile("|".join([
+    # The whole reply is one word
+    r"\A\s*(?:please )?(?:stop|remove|unsubscribe|baja)(?: please)?\s*[.!]*\s*\Z",
+    # English
+    r"(?:^|[.!?\n]\s*)(?:please\s+)?unsubscribe\b",
+    r"\bunsubscribe (?:me|us)\b",
+    r"\b(?:stop|quit) (?:e-?mailing|contacting|messaging|writing(?: to)?) (?:me|us)\b",
+    r"\bstop reaching out\b",
+    r"\bstop sending (?:(?:me|us|these|this|any|more) )+(?:e-?mails?|messages?)\b",
+    r"\bstop sending (?:e-?mails|messages)\s*(?:[.!]|$)",
+    r"\b(?:don't|do not) want (?:to (?:receive|get) )?(?:(?:any|these|your|more) )+(?:e-?mails|messages)\b",
+    r"\b(?:remove|take|delete) (?:me|us|my (?:e-?mail|address|name)|this (?:e-?mail|address)) "
+    r"(?:from|off)(?: of)? (?:(?:your|this|the|all|any) )?(?:e-?mail |mailing |distribution )?lists?\b",
+    r"\btake (?:me|us) off (?:of )?this\s*(?:[.!,]|$)",
+    r"\bremove (?:me|us)\s*(?:[.!,]|$)",
+    r"\b(?:don't|do not|never) (?:e-?mail|contact|message|write(?: to)?) (?:me|us)"
+    r"(?: (?:again|any ?more)\b|\s*(?:[.!]|$))",
+    r"\bno more (?:e-?mails|messages|of these)(?: please)?\s*(?:[.!,]|$)",
+    r"\bopt (?:me|us) out\b",
+    r"\b(?:i|we)(?:'d like| would like| want| wish) to opt out\b",
+    # Spanish. "Dar de baja" alone also means terminating an employee, so "me" or "nos" is required.
+    r"\b(?:deme|denme|dame|darme|denos|dennos|danos|darnos) de baja\b",
+    r"\b(?:quit[ea]n?|saquen?|saca|elimin[ea]n?|borr[ea]n?|remuev[ea]n?)(?:me|nos) "
+    r"de (?:su|sus|tu|tus|la|las|esta|estas) (?:listas?|base de datos)\b",
+    r"\bno (?:me|nos) vuelv(?:a|an|as) a (?:escribir|contactar|enviar|mandar)\b",
+    r"\bno (?:me|nos) (?:escrib|contact|envi|mand)(?:a|an|as|e|en|es) mas\b",
+    r"\bya no (?:me|nos) (?:escrib|contact|envi|mand)(?:a|an|as|e|en|es)\b",
+    r"\bdej(?:e|en|a) de (?:escribir|contactar|enviar|mandar)(?:me|nos)\b",
+    r"\bno (?:quiero|queremos|deseo|deseamos) recibir mas (?:correos|e-?mails|mensajes)\b",
+]), re.M)
+NEGATED = re.compile(r"(?:\bnot|\bnever|n't|\bno)\s+(?:ever\s+)?$")  # "won't stop emailing me"
+QUOTED_EMAIL = re.compile(
+    r"^(?:on .{5,200}? wrote:|el .{5,200}? escribio:|-+ ?(?:original message|mensaje original)"
+    r"|_{10,}|(?:from|de): )", re.M | re.S)
+
+
+def has_opt_out(reply):
+    """True if the writer's own words, not the email quoted below them, ask us to stop."""
+    text = unicodedata.normalize("NFD", reply.lower().replace("\u2019", "'"))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
+    text = QUOTED_EMAIL.split(text)[0]  # our own footer says "unsubscribe"
+    return any(not NEGATED.search(text[:match.start()]) for match in OPT_OUT.finditer(text))
+
+
 # --- Dates -------------------------------------------------------------------
 
 def follow_up_date(when, received):
@@ -173,8 +223,9 @@ def _add(start, amount, unit):
 
 # --- Classification ----------------------------------------------------------
 
-def _result(category, next_action, source, confidence=None, follow_up=None, contact=None, review=None):
-    reason = SUPPRESS_REASONS.get(category)
+def _result(category, next_action, source, confidence=None, follow_up=None, contact=None, review=None,
+            opted_out=False):
+    reason = "opt_out" if opted_out else SUPPRESS_REASONS.get(category)
     return {
         "category": category,
         "confidence": confidence,
@@ -189,8 +240,8 @@ def _result(category, next_action, source, confidence=None, follow_up=None, cont
     }
 
 
-def send_to_review(why, source="model"):
-    return _result(None, None, source, review=why)
+def send_to_review(why, source="model", opted_out=False):
+    return _result(None, None, source, review=why, opted_out=opted_out)
 
 
 def build_result(answer, reply, received):
@@ -221,7 +272,11 @@ def build_result(answer, reply, received):
     confidence = min(max(answer["confidence"], 0), 1)
     if confidence < MIN_CONFIDENCE:
         review = "Low confidence"
-    return _result(category, action, "model", confidence, follow_up, contact, review)
+
+    opted_out = has_opt_out(reply)
+    if opted_out and category != "unsubscribe":
+        review = f"Opt-out phrase found, but the model chose {category}"
+    return _result(category, action, "model", confidence, follow_up, contact, review, opted_out)
 
 
 def classify(reply, received_at, client, usage=None):
@@ -251,12 +306,12 @@ def classify(reply, received_at, client, usage=None):
     if usage is not None:
         usage.append((response.usage.input_tokens, response.usage.output_tokens))
     if response.stop_reason != "end_turn":
-        return send_to_review(f"Model stopped early: {response.stop_reason}")
+        return send_to_review(f"Model stopped early: {response.stop_reason}", opted_out=has_opt_out(reply))
     text = "".join(b.text for b in response.content if b.type == "text")
     try:
         answer = json.loads(text)
     except json.JSONDecodeError:
-        return send_to_review("Model returned invalid JSON")
+        return send_to_review("Model returned invalid JSON", opted_out=has_opt_out(reply))
     return build_result(answer, reply, received)
 
 

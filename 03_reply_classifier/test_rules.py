@@ -6,7 +6,7 @@ Usage: python -m unittest test_rules
 import unittest
 from datetime import date
 
-from classify import build_result, check_bounce, follow_up_date
+from classify import build_result, check_bounce, follow_up_date, has_opt_out
 
 BLANK = dict(quarter=None, month=None, day=None, year=None, amount=None, unit="none")
 
@@ -98,6 +98,36 @@ class Results(unittest.TestCase):
         result = build_result(answer("not_interested", when("fiscal_quarter", quarter=3)), "text", self.received)
         self.assertTrue(result["needs_review"])
         self.assertIsNone(result["follow_up_date"])
+
+
+class OptOutSafetyNet(unittest.TestCase):
+    def test_model_mislabels_an_opt_out(self):
+        reply = "We're happy with what we have, so please stop emailing me. Great new year!"
+        result = build_result(answer("not_interested", confidence=0.95), reply, date(2026, 12, 22))
+        self.assertTrue(result["suppress"])
+        self.assertEqual(result["suppress_reason"], "opt_out")
+        self.assertEqual(result["next_action"], "human_review")
+        self.assertEqual(result["category"], "not_interested")  # kept, so the mistake is visible
+
+    def test_clear_opt_outs_in_english_and_spanish(self):
+        for reply in ["unsubscribe", "STOP", "Not interested, stop reaching out.",
+                      "I don't want to receive these emails.", "Ya no me escriban.", "Hi. Please unsubscribe me.", "Take me off your mailing list",
+                      "Wrong person. Take me off this.", "Don\u2019t contact me again.",
+                      "We're good, no more of these please.", "Por favor quíteme de su lista.",
+                      "No me vuelva a escribir.", "Quiero darme de baja.", "Deje de enviarme correos.",
+                      "No me envíe más correos."]:
+            self.assertTrue(has_opt_out(reply), reply)
+
+    def test_lookalikes_are_not_opt_outs(self):
+        for reply in ["Our payroll vendor won't stop emailing me. Can you do better?",
+                      "Please don't remove me from your list, just try again in April.",
+                      "Can employees opt out of paper pay stubs?",
+                      "We need to stop sending emails to terminated staff. Can your tool do that?",
+                      "Don't email me the deck, let's meet instead.",
+                      "¿Cómo se da de baja a un empleado en su sistema?",
+                      "Send pricing.\n\nOn Mon, Dec 21, 2026 at 9:02 AM Sam wrote:\n> Hi\n> Unsubscribe",
+                      "Mándeme precios.\n\nEl lun, 21 dic 2026, Sam escribió:\nHola\nUnsubscribe"]:
+            self.assertFalse(has_opt_out(reply), reply)
 
 
 if __name__ == "__main__":
