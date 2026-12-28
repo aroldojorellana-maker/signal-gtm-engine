@@ -24,11 +24,13 @@ def normal(value):
     return value
 
 
-def is_match(field, case, result):
-    expected = case[f"expected_{field}"]
-    if field == "category" and expected is None:
-        return True  # too ambiguous to have one right label; a person decides
-    return normal(result[field]) == normal(expected)
+def is_ambiguous(case):
+    """No single right category: scored on reaching a person, not on the label."""
+    return case["expected_category"] is None
+
+
+def scored_fields(case):
+    return [f for f in FIELDS if not (f == "category" and is_ambiguous(case))]
 
 
 def main():
@@ -50,11 +52,14 @@ def main():
         print(f"{case['id']} API ERROR {result['error']}")
 
     correct = dict.fromkeys(FIELDS, 0)
+    scored = dict.fromkeys(FIELDS, 0)
     all_right = 0
     for case, result in zip(cases, results):
-        misses = [f for f in FIELDS
-                  if "error" in result or not is_match(f, case, result)]
-        for field in FIELDS:
+        fields = scored_fields(case)
+        misses = [f for f in fields
+                  if "error" in result or normal(result[f]) != normal(case[f"expected_{f}"])]
+        for field in fields:
+            scored[field] += 1
             correct[field] += field not in misses
         all_right += not misses
         if "error" not in result:
@@ -63,14 +68,18 @@ def main():
 
     total = len(cases)
     print("\nLowest confidence:")
-    scored = [(r["confidence"], c) for c, r in zip(cases, results) if r.get("confidence") is not None]
-    for confidence, case in sorted(scored, key=lambda pair: pair[0])[:6]:
+    ranked = [(r["confidence"], c) for c, r in zip(cases, results) if r.get("confidence") is not None]
+    for confidence, case in sorted(ranked, key=lambda pair: pair[0])[:6]:
         print(f"  {confidence:.2f} {case['id']} {case['reply'][:60]!r}")
 
     print(f"\n{MODEL}, effort {EFFORT}")
     for field in FIELDS:
-        print(f"  {field:<17} {correct[field]}/{total}")
-    print(f"  {'all fields':<17} {all_right}/{total}")
+        print(f"  {field:<17} {correct[field]}/{scored[field]}")
+    ambiguous = [r for c, r in zip(cases, results) if is_ambiguous(c)]
+    reviewed = sum(r.get("next_action") == "human_review" for r in ambiguous)
+    print(f"  {'all scored fields':<17} {all_right}/{total}")
+    print(f"\n  Labeled replies correct on category:     {correct['category']}/{scored['category']}")
+    print(f"  Ambiguous replies sent to human review:  {reviewed}/{len(ambiguous)}\n")
     tokens_in, tokens_out = (sum(column) for column in zip(*usage)) if usage else (0, 0)
     cost = (tokens_in * PRICE_IN + tokens_out * PRICE_OUT) / 1_000_000
     print(f"  {len(usage)} API calls, {tokens_in} in / {tokens_out} out tokens, about ${cost:.3f}")

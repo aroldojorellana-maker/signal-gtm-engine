@@ -94,6 +94,6 @@ python 03_reply_classifier/evaluate.py
 
 ### Latest scores
 
-2026-12-22, `claude-opus-5-6`, low effort: **33/33 replies correct on every field**. Full output: [eval_results.txt](03_reply_classifier/eval_results.txt).
+2026-12-28, `claude-opus-5-6`, low effort: **31/31 labeled replies correct on category, and 2/2 ambiguous replies sent to human review**. Full output: [eval_results.txt](03_reply_classifier/eval_results.txt).
 
 The test set is small and made up, and the prompt was written with most of it in view. The score shows that the classifier follows the labeling rules, not how accurate it is on real replies. Two of the 33 replies are deliberately ambiguous: they are scored on reaching `human_review`, not on category.
