@@ -1,5 +1,7 @@
 # signal-gtm-engine
 
+▶️ **[Watch the 4-minute demo](https://www.loom.com/share/3fb827760a0c4cdd9f6d1635dc9c1168)**: live reply classification, code-enforced opt-out suppression, and eval results.
+
 ## Project Overview
 
 Signal-Driven AI GTM Engine for a hypothetical HCM software company. It combines:
@@ -107,3 +109,11 @@ If someone left the company, emailing that address either bounces, which hurts o
 **Why does the code set `suppress` instead of the model?**
 
 Suppression is a compliance rule that has to hold every time. Ignoring an opt-out violates CAN-SPAM, and repeated bounces hurt deliverability for the whole team. Models are probabilistic and can occasionally get a field wrong; code is deterministic. So the model does the judgment (what did this person mean?) and the code enforces the rule (if the category is `unsubscribe` or `invalid_contact`, always suppress). `test_rules.py` proves that rule holds in seconds, with no API cost, every time I change the code. If the model mislabels an opt-out, a keyword check in code still suppresses the address when the reply uses a clear English or Spanish opt-out phrase, and sends the reply to human review. The remaining risk is an opt-out that the keyword list does not cover, such as an indirect one or one in another language, and that the model also misreads with high confidence.
+
+### What I changed after the first eval
+
+The first version scored perfectly on my 30-reply test set, but reviewing the design showed a gap: I had dropped the confidence score, so nothing flagged the replies the model wasn't sure about, and its best guess was acted on automatically. In a real outbound program, a wrong call on an ambiguous reply could mean ignoring an interested buyer or emailing someone who wanted out.
+
+So in commit 4d4c89e I added a confidence score (0–1) back to the output. Any reply below 0.7 is now marked `needs_review` and routed to `human_review` instead of being handled automatically, and I added test replies that should trigger it. The model handles the clear cases; a person handles the gray area.
+
+Lesson: a perfect score on my own test set didn't prove the system was safe. Designing for the cases it gets wrong mattered more than the score.
